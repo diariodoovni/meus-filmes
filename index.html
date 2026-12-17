@@ -207,7 +207,7 @@ fetch("https://drive.usercontent.google.com/download?id="+DRIVE_ID+"&export=down
 </script><script>(function(){
 var g=document.getElementById("gate"),msg=document.getElementById("gmsg");
 function api(req){return new Promise(function(res,rej){
- if(!(window.google&&google.script&&google.script.run)){rej(new Error("Abre o app pelo link publicado."));return}
+ if(!(window.google&&google.script&&google.script.run)){var cb="mfJsonp"+Date.now()+Math.floor(Math.random()*1e6);window[cb]=function(r){delete window[cb];res(r)};var sc=document.createElement("script");sc.src="https://script.google.com/macros/s/AKfycbzIp2RMKrMpjRn9kxnIrLHrha78-EJPXPdpO_Uekn0FjAsZWzt4gcUL9AyrujmgaWLz/exec?cb="+cb+"&api="+encodeURIComponent(JSON.stringify(req));sc.onerror=rej;document.head.appendChild(sc);return}
  google.script.run.withSuccessHandler(function(r){try{res(JSON.parse(r))}catch(e){rej(e)}}).withFailureHandler(rej).mfApi(JSON.stringify(req));});}
 window.mfApi=api;
 var pushT=null,origSave=window.save;

@@ -402,7 +402,7 @@ new MutationObserver(function(){var h=document.querySelector(".page h1");if(!h||
    var parts=[];
    groups.forEach(function(g){if(!g[1])return;var names=g[1].map(function(p){return p.provider_name});
      names.sort(function(a,b){return (my.indexOf(b)>=0)-(my.indexOf(a)>=0)});
-     parts.push(g[0]+": "+names.map(function(n){return my.indexOf(n)>=0?"<b>"+n+"</b>":n}).join(", "))});
+     parts.push(g[0]+": "+names.map(function(n){var green=(g[0]==="Grátis"||g[0]==="Incluído");return green?'<span style="background:#dcfce7;border:1px solid #16a34a;border-radius:999px;padding:2px 8px">'+n+"</span>":n}).join(", "))});
    el.innerHTML=html+(parts.join(" · ")||"não encontrado no Reino Unido");
   })}).catch(function(){})}).observe(document.body,{childList:true,subtree:true});
 })();

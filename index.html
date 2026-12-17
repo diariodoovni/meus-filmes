@@ -51,7 +51,7 @@ return{title:pg.title,src:src,qid:(pg.pageprops||{}).wikibase_item||"",ex:pg.ext
    return{title:pg.title,src:src,qid:(pg.pageprops||{}).wikibase_item||"",ex:pg.extract||"",lang:"en"}}}}catch(e){}}
  return null}
 async function wikiCast(title){try{let u="https://en.wikipedia.org/w/api.php?action=parse&format=json&origin=*&prop=wikitext&section=0&page="+encodeURIComponent(title);let d=await (await fetch(u)).json();let wt=((d.parse||{}).wikitext||{})["*"]||"";let m=wt.match(new RegExp("starring\\s*=([\\s\\S]*?)(?:\\n\\s*\\|\\s*\\w+\\s*=|\\n}})","i"));if(!m)return[];let names=[...m[1].matchAll(new RegExp("\\[\\[([^\\]|]+)(?:\\|[^\\]]*)?\\]\\]","g"))].map(x=>x[1].trim());return[...new Set(names)]}catch(e){return[]}}
-async function fullCast(f){let key="cast5:"+(f.id?f.id:normT(f.originalTitle||f.title)+":"+(f.year||""));if(castCache[key]&&castCache[key].length)return castCache[key];
+async function fullCast(f){let key="cast6:"+(f.id?f.id:normT(f.originalTitle||f.title)+":"+(f.year||""));if(castCache[key]&&castCache[key].length)return castCache[key];
  try{let pg=await filmWikiPage(f);let qid=pg&&pg.qid;
   if(!qid){let q=(f.originalTitle||f.title);let d=await (await fetch("https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&origin=*&language=en&type=item&limit=10&search="+encodeURIComponent(q))).json();
    let hit=(d.search||[]).find(x=>/film/i.test((x.description||""))&&(String(f.year||"")&& (x.description||"").includes(f.year)||(x.description||"").toLowerCase().includes((f.director||"").split(" ").pop().toLowerCase())));

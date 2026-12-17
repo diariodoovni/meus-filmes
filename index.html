@@ -411,3 +411,7 @@ new MutationObserver(function(){var h=document.querySelector(".page h1");if(!h||
 function go(){try{if(typeof films==="undefined")return;var changed=0;add.forEach(function(a){if(!films.some(function(f){return f.title===a[0]})){films.unshift({id:Date.now()+Math.random(),title:a[0],originalTitle:a[0],year:a[1]||"",director:a[2],categoria:"nenhum",status:"quero_ver",com:[],servicos:[]});changed++}});if(changed&&typeof save==="function")save();if(changed&&typeof render==="function")render()}catch(e){}}
 setTimeout(go,1500);setTimeout(go,4000)})();
 </script>
+<script>(function(){var fix={"The Mummy":[1999,"Stephen Sommers"],"Changing":[0,""],"Transcendental":[0,""],"A Cabana":[2017,"Stuart Hazeldine"],"V de Vingança":[2005,"James McTeigue"],"Tank":[1984,"Marvin J. Chomsky"],"Carrie":[1976,"Brian De Palma"],"Twister":[1996,"Jan de Bont"],"Piratas do Caribe":[2003,"Gore Verbinski"]};
+function go(){try{if(typeof films==="undefined")return;var c=0;films.forEach(function(f){var x=fix[f.title];if(x&&!f.director){f.year=x[0]||f.year;f.director=x[1];c++}});if(c&&typeof save==="function")save();if(c&&typeof render==="function")render()}catch(e){}}
+setTimeout(go,1500);setTimeout(go,4000)})();
+</script>

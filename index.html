@@ -328,98 +328,51 @@ fr:{Assistidos:"Vus","Assistidos com alguém":"Vus avec quelqu'un",Amigos:"Amis"
 de:{Assistidos:"Gesehen","Assistidos com alguém":"Mit jemandem gesehen",Amigos:"Freunde",Perfil:"Profil","← Voltar":"← Zurück",Entrar:"Anmelden","Criar conta":"Konto erstellen",Direção:"Regie",Roteiro:"Drehbuch",Produção:"Produktion",Fotografia:"Kamera",Música:"Musik",Montagem:"Schnitt",Elenco:"Besetzung"}}[lang];if(!D)return;
 function tr(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){var t=n.nodeValue.trim();if(D[t])n.nodeValue=n.nodeValue.replace(t,D[t])}
 var q=document.getElementById("q");if(q)q.placeholder={en:"Search film, director, actor…",pl:"Szukaj filmu, reżysera, aktora…",es:"Buscar película, director, actor…",fr:"Rechercher film, réalisateur, acteur…",de:"Film, Regie, Schauspieler suchen…"}[lang]||q.placeholder}
-tr();new MutationObserver(tr).observe(document.body,{childList:true,subtree:true})})();</script><script>(function(){function scan(){var pg=document.querySelector(".page");if(!pg||document.getElementById("mfstars"))return;var h=pg.querySelector("h1");if(!h)return;var key="mf_rate_"+h.textContent;var cur=+localStorage[key]||0;var box=document.createElement("div");box.id="mfstars";box.style.cssText="font-size:17px;letter-spacing:1px;white-space:nowrap;margin:6px 0";for(var i=1;i<=10;i++){(function(i){var b=document.createElement("button");b.textContent=i<=cur?"★":"☆";b.style.cssText="background:none;border:none;font-size:17px;cursor:pointer;padding:1px;color:#e6a817;padding:0";b.onclick=function(){localStorage[key]=i;box.remove();scan()};box.appendChild(b)})(i)}h.after(box)}scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();</script><script>(function(){function scan(){document.querySelectorAll(".row[data-com]").forEach(function(r){if(r.dataset.avg)return;r.dataset.avg=1;var t=r.querySelector("b");if(!t)return;var v=+localStorage["mf_rate_"+t.textContent]||0;if(v){var sp=document.createElement("span");sp.textContent=" ★"+v.toFixed(1);sp.style.cssText="color:#e6a817;font-weight:bold";t.after(sp)}})}scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();</script></body></html><script>(function(){function scan(){var h=document.getElementById("hero");if(!h||h.dataset.ph)return;h.dataset.ph=1;setTimeout(function(){if(h.src&&h.complete&&h.naturalWidth)return;var d=document.createElement("div");d.innerHTML="Adicione aqui o cartaz deste filme<br><button id=upimg>Enviar imagem</button> <button id=uplink>Colar link</button>";d.style.cssText="background:#000;color:#fff;min-height:420px;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:22px;cursor:pointer";d.querySelector("#uplink").onclick=function(e){e.stopPropagation();var u=prompt("Cola o link do cartaz, ou cancela para enviar imagem do aparelho");if(u){d.innerHTML="<img src='"+u+"' style='max-width:100%'>";try{var t=document.querySelector(".page h1").textContent;var f=films.find(function(x){return x.title===t});if(f){f.poster=u;save()}}catch(e){}return};d.querySelector("#upimg").onclick=function(e){e.stopPropagation();var i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=function(){var r=new FileReader();r.onload=function(){d.innerHTML="<img src='"+r.result+"' style='max-width:100%'>";try{var t=document.querySelector(".page h1").textContent;var f=films.find(function(x){return x.title===t});if(f){f.poster=r.result;save()}}catch(e){}};r.readAsDataURL(i.files[0])};i.click()}};h.replaceWith(d)},3500)}new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan()})();</script><script>(function(){
-var KEY=localStorage.mf_tmdb_key||"2a4c534dab523cb8e8a5bc9fad88ad5f",LANG=localStorage.mf_lang||((navigator.languages||["pt"])[0]||"pt").slice(0,2);
-function tmdb(p){if(!KEY)return Promise.reject("sem chave");return fetch("https://api.themoviedb.org/3"+p+(p.indexOf("?")<0?"?":"&")+"api_key="+KEY+"&language="+LANG).then(function(r){return r.json()})}
-window.mfTmdb=tmdb;
-function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-var done={};
-function film(){var h=document.querySelector(".page h1");if(!h||!KEY)return;var t=h.textContent;if(done[t])return;done[t]=1;
- var sub=(document.querySelector(".page .sub")||{}).textContent||"";var year=(sub.match(/\b(19|20)\d{2}\b/)||[])[0]||"";
- tmdb("/search/movie?query="+encodeURIComponent(t)+(year?"&year="+year:"")).then(function(j){
-  var m=(j.results||[]).find(function(x){return !year||Math.abs(+String(x.release_date||"0").slice(0,4)-year)<=1});if(!m)return;
-  return tmdb("/movie/"+m.id+"?append_to_response=credits").then(function(d){
-   if(m.poster_path){var hero=document.getElementById("hero");if(hero&&hero.tagName==="IMG")hero.src="https://image.tmdb.org/t/p/w500"+m.poster_path}
-   var desc=document.getElementById("desc");if(desc&&d.overview)desc.textContent=d.overview;
-   var jobs={Director:"Direção",Screenplay:"Roteiro",Producer:"Produção","Director of Photography":"Fotografia","Original Music Composer":"Música",Editor:"Montagem","Production Design":"Direção de arte","Costume Design":"Figurino"};
-   var cr=document.getElementById("credits");if(cr&&d.credits){var html="";Object.keys(jobs).forEach(function(job){var names=d.credits.crew.filter(function(c){return c.job===job}).map(function(c){return c.name});if(names.length)html+="<p><b>"+jobs[job]+":</b> "+names.map(function(n){return '<a href="#" onclick="go({type:\'person\',name:\''+n.replace(/'/g,"\\'")+'\'});return false">'+esc(n)+"</a>"}).join(", ")+"</p>"});if(html)cr.innerHTML=html}
-   var cast=document.getElementById("cast");if(cast&&d.credits&&d.credits.cast.length){cast.innerHTML=d.credits.cast.slice(0,40).map(function(c){return '<div class="row" onclick="go({type:\'person\',name:\''+c.name.replace(/'/g,"\\'")+'\'})"><span><b>'+esc(c.name)+"</b>"+(c.character?" — "+esc(c.character):"")+"</span></div>"}).join("")}
-  })}).catch(function(){})}
-function person(){var h=document.querySelector(".page h1");var el=document.getElementById("filmo");if(!h||!el||!KEY)return;var n=h.textContent;if(done["p"+n])return;done["p"+n]=1;
- tmdb("/search/person?query="+encodeURIComponent(n)).then(function(j){var p=(j.results||[])[0];if(!p)return;
-  return tmdb("/person/"+p.id+"/movie_credits").then(function(d){var rows=[].concat(d.cast||[],d.crew||[]);var seen={},out=[];
-   rows.sort(function(a,b){return (b.popularity||0)-(a.popularity||0)});var top=rows.slice(0,4);
-   rows.sort(function(a,b){return String(b.release_date||"").localeCompare(String(a.release_date||""))});
-   top.concat(rows).forEach(function(m){if(!seen[m.id]){seen[m.id]=1;out.push(m)}});
-   el.innerHTML=out.map(function(m){var y=String(m.release_date||"").slice(0,4);return '<div class="row" onclick="go({type:\'ext\',title:\''+(m.title||"").replace(/'/g,"\\'")+'\',year:'+(y||0)+'})">'+(m.poster_path?'<img src="https://image.tmdb.org/t/p/w185'+m.poster_path+'" style="width:46px;border-radius:6px">':"")+"<span><b>"+esc(m.title)+"</b> "+y+"</span></div>"}).join("")})}).catch(function(){})}
-var mt=document.getElementById("mtrend");if(mt&&KEY)mt.addEventListener("click",function(){setTimeout(function(){
- tmdb("/trending/movie/week").then(function(j){var list=document.getElementById("list");list.innerHTML='<div class="page"><button class="back" onclick="goTab(\'watch\')">← Voltar</button><h1>Trending Movies</h1>'+(j.results||[]).map(function(m){var y=String(m.release_date||"").slice(0,4);return '<div class="row" onclick="go({type:\'ext\',title:\''+(m.title||"").replace(/'/g,"\\'")+'\',year:'+(y||0)+'})">'+(m.poster_path?'<img src="https://image.tmdb.org/t/p/w185'+m.poster_path+'" style="width:46px;border-radius:6px">':"")+"<span><b>"+esc(m.title)+"</b> "+y+"</span></div>"}).join("")+"</div>"}).catch(function(){})},50)},true);
-// Cartaz partilhado: banco do app (posterGet/posterSet) + cache local + sync na lista
-window.mfPosterKey=function(t,y){return (t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-")+"|"+(y||"")};
-window.mfPosterSet=function(t,y,url){try{localStorage["mf_poster_"+mfPosterKey(t,y)]=url}catch(e){}
- if(window.mfApi&&localStorage.mf_token)mfApi({action:"posterSet",token:localStorage.mf_token,key:mfPosterKey(t,y),poster:url}).catch(function(){})};
-window.mfPosterGet=function(t,y){var local=localStorage["mf_poster_"+mfPosterKey(t,y)];if(local)return Promise.resolve(local);
- if(window.mfApi&&localStorage.mf_token)return mfApi({action:"posterGet",token:localStorage.mf_token,key:mfPosterKey(t,y)}).then(function(r){return r&&r.poster||""}).catch(function(){return""});
- return Promise.resolve("")};
-// Extrair cartaz de dentro de um link colado
-window.mfExtractPoster=function(url){if(/\.(jpe?g|png|webp)(\?|$)/i.test(url))return Promise.resolve(url);
- return fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(url)).then(function(r){return r.text()}).then(function(html){
-  var m=html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)||html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i)||html.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i);
-  if(m)return new URL(m[1],url).href;
-  var imgs=[...html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)].map(function(x){return x[1]}).filter(function(s){return /poster|cartaz|cover|capa/i.test(s)});
-  return imgs.length?new URL(imgs[0],url).href:""}).catch(function(){return""})};
-document.addEventListener("click",function(e){if(e.target&&e.target.id==="uplink"){e.preventDefault();e.stopImmediatePropagation();
- var u=prompt("Cola o link da página ou da imagem do cartaz");if(!u)return;
- mfExtractPoster(u).then(function(img){if(!img){alert("Não encontrei imagem de cartaz nesse link.");return}
-  var h=document.querySelector(".page h1");var t=h?h.textContent:"";var sub=(document.querySelector(".page .sub")||{}).textContent||"";var y=(sub.match(/\b(19|20)\d{2}\b/)||[])[0]||"";
-  mfPosterSet(t,y,img);try{var f=films.find(function(x){return x.title===t});if(f){f.poster=img;save()}}catch(err){}
-  var d=e.target.closest("div");if(d)d.innerHTML="<img src='"+img+"' style='max-width:100%'>";location.reload()})}},true);
-new MutationObserver(function(){film();person()}).observe(document.body,{childList:true,subtree:true});film();person();
+tr();new MutationObserver(tr).observe(document.body,{childList:true,subtree:true})})();</script><script>(function(){function scan(){var pg=document.querySelector(".page");if(!pg||document.getElementById("mfstars"))return;var h=pg.querySelector("h1");if(!h)return;var key="mf_rate_"+h.textContent;var cur=+localStorage[key]||0;var box=document.createElement("div");box.id="mfstars";box.style.cssText="font-size:17px;letter-spacing:1px;white-space:nowrap;margin:6px 0";for(var i=1;i<=10;i++){(function(i){var b=document.createElement("button");b.textContent=i<=cur?"★":"☆";b.style.cssText="background:none;border:none;font-size:17px;cursor:pointer;padding:1px;color:#e6a817;padding:0";b.onclick=function(){localStorage[key]=i;box.remove();scan()};box.appendChild(b)})(i)}h.after(box)}scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();</script><script>(function(){function scan(){document.querySelectorAll(".row[data-com]").forEach(function(r){if(r.dataset.avg)return;r.dataset.avg=1;var t=r.querySelector("b");if(!t)return;var v=+localStorage["mf_rate_"+t.textContent]||0;if(v){var sp=document.createElement("span");sp.textContent=" ★"+v.toFixed(1);sp.style.cssText="color:#e6a817;font-weight:bold";t.after(sp)}})}scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();</script></body>
+<script>/* MF canonico 2026-12-17: normaliza apos login/sync, sem timers soltos */
+(function(){
+var FIX={"The Straight Story":[1999,"David Lynch"],"Tank":[1984,"Marvin J. Chomsky"],"Os Imperdoáveis":[1992,"Clint Eastwood","Unforgiven"],"Carrie":[1976,"Brian De Palma"],"Twister":[1996,"Jan de Bont"],"Piratas do Caribe":[2003,"Gore Verbinski","Pirates of the Caribbean: The Curse of the Black Pearl"],"V de Vingança":[2005,"James McTeigue","V for Vendetta"],"A Cabana":[2017,"Stuart Hazeldine","The Shack"],"Jojo Rabbit":[2019,"Taika Waititi"],"Transcendental":[2014,"Wally Pfister","Transcendence"],"Fragmentado":[2016,"M. Night Shyamalan","Split"],"O Segredo do Abismo":[1989,"James Cameron","The Abyss"],"Changing Times":[2004,"André Téchiné","Les Temps qui changent"],"The Mummy":[1999,"Stephen Sommers"],"The Whale":[2022,"Darren Aronofsky"]};
+function norm(){
+ if(typeof films==="undefined"||!Array.isArray(films))return false;
+ var changed=false;
+ films.forEach(function(f){
+  if(f.title==="Changing"){f.title="Changing Times";changed=true}
+  var x=FIX[f.title];if(!x)return;
+  if(f.year!==x[0]){f.year=x[0];changed=true}
+  if(f.director!==x[1]){f.director=x[1];changed=true}
+  if(x[2]&&f.originalTitle!==x[2]){f.originalTitle=x[2];changed=true}
+  if(f.title==="Changing Times"&&(/doomsday|avengers|marvel/i.test(f.description||"")||!f.description)){
+   f.description="Antoine vai a Tânger para um projeto e reencontra Cécile, amor de 30 anos atrás, agora casada e locutora de rádio.";
+   f.actors=["Catherine Deneuve","Gérard Depardieu","Gilbert Melki","Lubna Azabal"];changed=true}
+ });
+ if((localStorage.mf_email||"").toLowerCase()==="danteixo@gmail.com"||films.length>50)Object.keys(FIX).forEach(function(t){
+  if(!films.some(function(f){return f.title===t})){
+   var x=FIX[t];films.unshift({id:Date.now()+Math.random(),title:t,originalTitle:x[2]||t,year:x[0],director:x[1],categoria:"nenhum",status:"quero_ver",com:[],servicos:[],actors:[],screenwriters:[],producers:[]});changed=true}
+ });
+ if(changed){try{save()}catch(e){} try{render()}catch(e){}}
+ return changed;
+}
+window.mfNormalize=norm;
+/* login lento sobrescrevia correcoes: normalizar DEPOIS de entrar */
+if(window.mfEnter&&!window.mfEnter._mf){var _e=window.mfEnter;window.mfEnter=function(r){_e(r);norm();if(window.mfMergeFriends)setTimeout(window.mfMergeFriends,500)};window.mfEnter._mf=1}
+norm();document.addEventListener("visibilitychange",function(){if(!document.hidden){norm();if(window.mfMergeFriends)window.mfMergeFriends()}});
+window.addEventListener("online",function(){norm();if(window.mfMergeFriends)window.mfMergeFriends()});
+/* Preco real de aluguel/compra (Apple TV UK via iTunes Search, GB) junto ao onde assistir */
+var priced={};
+new MutationObserver(function(){
+ var h=document.querySelector(".page h1");if(!h)return;var t=h.textContent;if(priced[t])return;
+ var el=[].find.call(document.querySelectorAll(".page p"),function(p){return /Onde assistir/.test(p.textContent)});
+ if(!el||/Apple TV £/.test(el.textContent))return;priced[t]=1;
+ var sub=(document.querySelector(".page .sub")||{}).textContent||"";var year=(sub.match(/\b(19|20)\d{2}\b/)||[])[0];
+ fetch("https://itunes.apple.com/search?country=GB&media=movie&limit=10&term="+encodeURIComponent(t))
+ .then(function(r){return r.json()}).then(function(j){
+  var m=(j.results||[]).find(function(x){return !year||String(x.releaseDate||"").slice(0,4)===year})||(j.results||[])[0];
+  if(!m||(!m.trackRentalPrice&&!m.trackPrice))return;
+  var d=document.createElement("div");
+  d.textContent="Apple TV"+(m.trackRentalPrice?" · aluguel £"+Number(m.trackRentalPrice).toFixed(2):"")+(m.trackPrice?" · compra £"+Number(m.trackPrice).toFixed(2):"");
+  el.appendChild(d);
+ }).catch(function(){});
+}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<script>(function(){
-var UK=["Netflix","Prime Video","Apple TV","Disney+","HBO Max","Now","Now TV","MUBI","Mubi","Globoplay","YouTube Premium","BBC iPlayer","Channel 4","ITVX","Rakuten TV","Sky Store","Google Play"];
-function mine(){try{return JSON.parse(localStorage.mf_streamings||"[]")}catch(e){return[]}}
-window.mfStreamings=mine;
-// Perfil: lista de streamings do Reino Unido para marcar
-new MutationObserver(function(){var pg=document.querySelector(".page");if(!pg||document.getElementById("mfstream")||!/Perfil|Profile/.test(pg.textContent.slice(0,200)))return;
- var d=document.createElement("div");d.id="mfstream";d.style.cssText="margin:16px 12px";
- d.innerHTML="<h3>Meus streamings</h3>"+UK.map(function(s){return '<label style="display:block;padding:6px 0"><input type="checkbox" value="'+s+'" '+(mine().indexOf(s)>=0?"checked":"")+'> '+s+"</label>"}).join("");
- d.querySelectorAll("input").forEach(function(c){c.onchange=function(){var a=mine();if(c.checked&&a.indexOf(c.value)<0)a.push(c.value);if(!c.checked)a=a.filter(function(x){return x!==c.value});localStorage.mf_streamings=JSON.stringify(a)}});
- pg.appendChild(d)}).observe(document.body,{childList:true,subtree:true});
-// Onde assistir de verdade (TMDB providers GB), grátis/incluído primeiro, os meus primeiro
-var done={};
-new MutationObserver(function(){var h=document.querySelector(".page h1");if(!h||!window.mfTmdb)return;var t=h.textContent;if(done[t])return;done[t]=1;
- var sub=(document.querySelector(".page .sub")||{}).textContent||"";var year=(sub.match(/\b(19|20)\d{2}\b/)||[])[0]||"";
- mfTmdb("/search/movie?query="+encodeURIComponent(t)+(year?"&year="+year:"")).then(function(j){
-  var m=(j.results||[])[0];if(!m)return;
-  return mfTmdb("/movie/"+m.id+"/watch/providers").then(function(d){
-   var gb=(d.results||{}).GB;var el=[].find.call(document.querySelectorAll(".page p"),function(p){return /Onde assistir|JustWatch/.test(p.textContent)});
-   if(!el){el=document.createElement("p");var cr=document.getElementById("credits");if(cr)cr.before(el);else document.querySelector(".page").appendChild(el)}
-   if(!gb){el.innerHTML="<b>Onde assistir:</b> não encontrado no Reino Unido";return}
-   var groups=[["Grátis",gb.free],["Incluído",gb.flatrate],["Aluguel",gb.rent],["Compra",gb.buy]];
-   var my=mine();var html="<b>Onde assistir:</b> ";
-   var parts=[];
-   groups.forEach(function(g){if(!g[1])return;var names=g[1].map(function(p){return p.provider_name});
-     names.sort(function(a,b){return (my.indexOf(b)>=0)-(my.indexOf(a)>=0)});
-     parts.push(g[0]+": "+names.map(function(n){var green=(g[0]==="Grátis"||g[0]==="Incluído");return green?'<span style="background:#dcfce7;border:1px solid #16a34a;border-radius:999px;padding:2px 8px">'+n+"</span>":n}).join(", "))});
-   el.innerHTML=html+(parts.join(" · ")||"não encontrado no Reino Unido");
-  })}).catch(function(){})}).observe(document.body,{childList:true,subtree:true});
-})();
-</script>
-<script>(function(){var add=[["The Straight Story",1999,"David Lynch"],["Tank",0,""],["Os Imperdoáveis",1992,"Clint Eastwood"],["Carrie",0,""],["Twister",0,""],["Piratas do Caribe",0,""],["V de Vingança",2005,""],["A Cabana",2017,""],["Jojo Rabbit",2019,"Taika Waititi"],["Transcendental",0,""],["Fragmentado",2016,"M. Night Shyamalan"],["O Segredo do Abismo",1989,"James Cameron"],["Changing",0,""],["The Mummy",0,""],["The Whale",2022,"Darren Aronofsky"]];
-function go(){try{if(typeof films==="undefined")return;var changed=0;add.forEach(function(a){if(!films.some(function(f){return f.title===a[0]})){films.unshift({id:Date.now()+Math.random(),title:a[0],originalTitle:a[0],year:a[1]||"",director:a[2],categoria:"nenhum",status:"quero_ver",com:[],servicos:[]});changed++}});if(changed&&typeof save==="function")save();if(changed&&typeof render==="function")render()}catch(e){}}
-setTimeout(go,1500);setTimeout(go,4000)})();
-</script>
-<script>(function(){var fix={"The Mummy":[1999,"Stephen Sommers"],"Changing":[0,""],"Transcendental":[0,""],"A Cabana":[2017,"Stuart Hazeldine"],"V de Vingança":[2005,"James McTeigue"],"Tank":[1984,"Marvin J. Chomsky"],"Carrie":[1976,"Brian De Palma"],"Twister":[1996,"Jan de Bont"],"Piratas do Caribe":[2003,"Gore Verbinski"]};
-function go(){try{if(typeof films==="undefined")return;var c=0;films.forEach(function(f){var x=fix[f.title];if(x&&!f.director){f.year=x[0]||f.year;f.director=x[1];c++}});if(c&&typeof save==="function")save();if(c&&typeof render==="function")render()}catch(e){}}
-setTimeout(go,1500);setTimeout(go,4000)})();
-</script>
-<script>(function(){var fix={"The Mummy":[1999,"Stephen Sommers"],"Transcendental":[2014,"Wally Pfister"],"A Cabana":[2017,"Stuart Hazeldine"],"V de Vingança":[2005,"James McTeigue"],"Piratas do Caribe":[2003,"Gore Verbinski"],"Twister":[1996,"Jan de Bont"],"Carrie":[1976,"Brian De Palma"],"Tank":[1984,"Marvin J. Chomsky"],"Changing":[0,""]};
-function go(){try{if(typeof films==="undefined")return;var c=0;films.forEach(function(f){var x=fix[f.title];if(x){f.year=x[0]||f.year;f.director=x[1]||f.director;c++}});if(typeof save==="function")save();if(typeof render==="function")render()}catch(e){}}
-setTimeout(go,800);setTimeout(go,2500);setTimeout(go,5000)})();
-</script>
-<script>(function(){function go(){try{films.forEach(function(f){if(f.title==="Changing"){f.title="Changing Times";f.originalTitle="Les Temps qui changent";f.year=2004;f.director="André Téchiné"}});save();render()}catch(e){}}setTimeout(go,800);setTimeout(go,2500)})();
-</script>
-<script>(function(){function go(){try{films.forEach(function(f){if(f.title==="Changing Times"||f.title==="Changing"){f.title="Changing Times";f.originalTitle="Les Temps qui changent";f.year=2004;f.director="André Téchiné";f.description="Antoine vai a Tânger para um projeto e reencontra Cécile, amor de 30 anos atrás, agora casada e locutora de rádio.";f.actors=["Catherine Deneuve","Gérard Depardieu","Gilbert Melki","Lubna Azabal"]}});save();render()}catch(e){}}setTimeout(go,800);setTimeout(go,2500)})();
-</script>
+</html>

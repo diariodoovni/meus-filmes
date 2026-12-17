@@ -415,3 +415,7 @@ setTimeout(go,1500);setTimeout(go,4000)})();
 function go(){try{if(typeof films==="undefined")return;var c=0;films.forEach(function(f){var x=fix[f.title];if(x&&!f.director){f.year=x[0]||f.year;f.director=x[1];c++}});if(c&&typeof save==="function")save();if(c&&typeof render==="function")render()}catch(e){}}
 setTimeout(go,1500);setTimeout(go,4000)})();
 </script>
+<script>(function(){var fix={"The Mummy":[1999,"Stephen Sommers"],"Transcendental":[2014,"Wally Pfister"],"A Cabana":[2017,"Stuart Hazeldine"],"V de Vingança":[2005,"James McTeigue"],"Piratas do Caribe":[2003,"Gore Verbinski"],"Twister":[1996,"Jan de Bont"],"Carrie":[1976,"Brian De Palma"],"Tank":[1984,"Marvin J. Chomsky"],"Changing":[0,""]};
+function go(){try{if(typeof films==="undefined")return;var c=0;films.forEach(function(f){var x=fix[f.title];if(x){f.year=x[0]||f.year;f.director=x[1]||f.director;c++}});if(typeof save==="function")save();if(typeof render==="function")render()}catch(e){}}
+setTimeout(go,800);setTimeout(go,2500);setTimeout(go,5000)})();
+</script>

@@ -419,3 +419,7 @@ setTimeout(go,1500);setTimeout(go,4000)})();
 function go(){try{if(typeof films==="undefined")return;var c=0;films.forEach(function(f){var x=fix[f.title];if(x){f.year=x[0]||f.year;f.director=x[1]||f.director;c++}});if(typeof save==="function")save();if(typeof render==="function")render()}catch(e){}}
 setTimeout(go,800);setTimeout(go,2500);setTimeout(go,5000)})();
 </script>
+<script>(function(){function go(){try{films.forEach(function(f){if(f.title==="Changing"){f.title="Changing Times";f.originalTitle="Les Temps qui changent";f.year=2004;f.director="André Téchiné"}});save();render()}catch(e){}}setTimeout(go,800);setTimeout(go,2500)})();
+</script>
+<script>(function(){function go(){try{films.forEach(function(f){if(f.title==="Changing Times"||f.title==="Changing"){f.title="Changing Times";f.originalTitle="Les Temps qui changent";f.year=2004;f.director="André Téchiné";f.description="Antoine vai a Tânger para um projeto e reencontra Cécile, amor de 30 anos atrás, agora casada e locutora de rádio.";f.actors=["Catherine Deneuve","Gérard Depardieu","Gilbert Melki","Lubna Azabal"]}});save();render()}catch(e){}}setTimeout(go,800);setTimeout(go,2500)})();
+</script>

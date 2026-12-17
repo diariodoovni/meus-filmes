@@ -377,3 +377,33 @@ document.addEventListener("click",function(e){if(e.target&&e.target.id==="uplink
 new MutationObserver(function(){film();person()}).observe(document.body,{childList:true,subtree:true});film();person();
 })();
 </script>
+<script>(function(){
+var UK=["Netflix","Prime Video","Apple TV","Disney+","HBO Max","Now","MUBI","Globoplay","YouTube Premium","BBC iPlayer","Channel 4","ITVX","Rakuten TV","Sky Store","Google Play"];
+function mine(){try{return JSON.parse(localStorage.mf_streamings||"[]")}catch(e){return[]}}
+window.mfStreamings=mine;
+// Perfil: lista de streamings do Reino Unido para marcar
+new MutationObserver(function(){var pg=document.querySelector(".page");if(!pg||document.getElementById("mfstream")||!/Perfil|Profile/.test(pg.textContent.slice(0,200)))return;
+ var d=document.createElement("div");d.id="mfstream";d.style.cssText="margin:16px 12px";
+ d.innerHTML="<h3>Meus streamings</h3>"+UK.map(function(s){return '<label style="display:block;padding:6px 0"><input type="checkbox" value="'+s+'" '+(mine().indexOf(s)>=0?"checked":"")+'> '+s+"</label>"}).join("");
+ d.querySelectorAll("input").forEach(function(c){c.onchange=function(){var a=mine();if(c.checked&&a.indexOf(c.value)<0)a.push(c.value);if(!c.checked)a=a.filter(function(x){return x!==c.value});localStorage.mf_streamings=JSON.stringify(a)}});
+ pg.appendChild(d)}).observe(document.body,{childList:true,subtree:true});
+// Onde assistir de verdade (TMDB providers GB), grátis/incluído primeiro, os meus primeiro
+var done={};
+new MutationObserver(function(){var h=document.querySelector(".page h1");if(!h||!window.mfTmdb)return;var t=h.textContent;if(done[t])return;done[t]=1;
+ var sub=(document.querySelector(".page .sub")||{}).textContent||"";var year=(sub.match(/\b(19|20)\d{2}\b/)||[])[0]||"";
+ mfTmdb("/search/movie?query="+encodeURIComponent(t)+(year?"&year="+year:"")).then(function(j){
+  var m=(j.results||[])[0];if(!m)return;
+  return mfTmdb("/movie/"+m.id+"/watch/providers").then(function(d){
+   var gb=(d.results||{}).GB;var el=[].find.call(document.querySelectorAll(".page p"),function(p){return /Onde assistir|JustWatch/.test(p.textContent)});
+   if(!el){el=document.createElement("p");var cr=document.getElementById("credits");if(cr)cr.before(el);else document.querySelector(".page").appendChild(el)}
+   if(!gb){el.innerHTML="<b>Onde assistir:</b> não encontrado no Reino Unido";return}
+   var groups=[["Grátis",gb.free],["Incluído",gb.flatrate],["Aluguel",gb.rent],["Compra",gb.buy]];
+   var my=mine();var html="<b>Onde assistir:</b> ";
+   var parts=[];
+   groups.forEach(function(g){if(!g[1])return;var names=g[1].map(function(p){return p.provider_name});
+     names.sort(function(a,b){return (my.indexOf(b)>=0)-(my.indexOf(a)>=0)});
+     parts.push(g[0]+": "+names.map(function(n){return my.indexOf(n)>=0?"<b>"+n+"</b>":n}).join(", "))});
+   el.innerHTML=html+(parts.join(" · ")||"não encontrado no Reino Unido");
+  })}).catch(function(){})}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>

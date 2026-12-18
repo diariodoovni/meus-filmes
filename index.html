@@ -213,7 +213,7 @@ window.mfApi=api;
 var pushT=null,origSave=window.save,pushing=false,pushAgain=false;
 var EXEC="https://script.google.com/macros/s/AKfycbzIp2RMKrMpjRn9kxnIrLHrha78-EJPXPdpO_Uekn0FjAsZWzt4gcUL9AyrujmgaWLz/exec";
 function pushMsg(t){var m=document.getElementById("msg");if(m)m.textContent=t}
-function pushFail(){pushMsg(navigator.onLine?"Não consegui salvar na conta agora. Fica neste aparelho e tento outra vez.":"Sem conexão: salvo neste aparelho, sincroniza quando a internet voltar.");
+function pushFail(){pushMsg(navigator.onLine?"Salvando na conta…":"Sem conexão: salvo neste aparelho, sincroniza quando a internet voltar.");
  clearTimeout(pushT);pushT=setTimeout(function(){if(localStorage.mf_pending)window.mfPush()},30000)}
 /* Guardar vai em POST no corpo do pedido: em GET a lista inteira ia dentro
    do URL (~267 mil caracteres) e morria, parecendo falta de internet. */

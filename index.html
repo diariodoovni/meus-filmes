@@ -68,7 +68,7 @@ async function fullCast(f){let key="cast6:"+(f.id?f.id:normT(f.originalTitle||f.
 function posterPlaceholder(f,txt){let t=esc((f.title||"Filme")+(f.year?" ("+f.year+")":""));return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600"><rect width="400" height="600" fill="#e2e2e2"/><text x="200" y="270" fill="#111111" font-family="sans-serif" font-size="24" text-anchor="middle">${t}</text><text x="200" y="315" fill="#666666" font-family="sans-serif" font-size="17" text-anchor="middle">${txt||"Buscando cartaz…"}</text></svg>`)}
 async function setFilmPoster(el,f){if(!el)return;el.style.minHeight="120px";if(!el.src)el.src=posterPlaceholder(f);
  let key="poster6:"+normT(f.originalTitle||f.title)+"|"+(f.year||"");
- let apply=src=>{el.onerror=()=>{el.onerror=null;el.src=posterPlaceholder(f,"Cartaz não carregou")};el.src=src};
+ let apply=src=>{if(el.src&&el.src.indexOf("image.tmdb.org")>-1)return;el.onerror=()=>{el.onerror=null;el.src=posterPlaceholder(f,"Cartaz não carregou")};el.src=src};
  if(f.poster&&/^https?:/.test(f.poster)){apply(f.poster);return}
  let par=achaParalelo(f.originalTitle||f.title,f.year);if(par&&par.poster){apply(par.poster);return}
  if(imgCache[key]&&imgCache[key].src){apply(imgCache[key].src);if(!f.id)guardaParalelo(f,{poster:imgCache[key].src,description:imgCache[key].ex||""});return}
@@ -80,7 +80,7 @@ async function setFilmPoster(el,f){if(!el)return;el.style.minHeight="120px";if(!
    imgCache[key]={src:pg.src,ex:pg.ex};try{localStorage.mf_img=JSON.stringify(imgCache)}catch(e){}
    guardaParalelo(f,{poster:pg.src,description:pg.ex||"",wikiTitle:pg.title});apply(pg.src);return}
   await new Promise(r=>setTimeout(r,600*(tentativa+1)))}
- el.src=posterPlaceholder(f,"Cartaz não encontrado")}
+ if(!(el.src&&el.src.indexOf("image.tmdb.org")>-1))el.src=posterPlaceholder(f,"Cartaz não encontrado")}
 let castAll=[],castOpen=false;
 function castHTML(names){castAll=names||[];let first=castAll.slice(0,8),rest=castAll.slice(8);return `<div class="chips">${first.map(chip).join("")}${rest.length?`<button class="more" onclick="toggleCast()">${castOpen?"Menos":"Mais ("+rest.length+")"}</button>`:""}</div>`+(castOpen&&rest.length?`<div class="castgrid">${rest.map(chip).join("")}</div>`:"")}
 function toggleCast(){castOpen=!castOpen;let c=document.getElementById("cast");if(c){c.innerHTML=castHTML(castAll);c.querySelectorAll("[data-wiki]").forEach(i=>setImg(i,[i.dataset.wiki]))}}
@@ -399,7 +399,7 @@ function film(){var h=document.querySelector(".page h1");if(!h||!KEY)return;var 
    var desc=document.getElementById("desc");if(desc&&d.overview)desc.textContent=d.overview;
    var jobs={Director:"Direção",Screenplay:"Roteiro",Writer:"Roteiro",Producer:"Produção","Executive Producer":"Produção","Director of Photography":"Fotografia","Original Music Composer":"Música",Editor:"Montagem","Production Design":"Direção de arte","Costume Design":"Figurino"};
    var cr=document.getElementById("credits");if(cr&&d.credits){var html="";Object.keys(jobs).forEach(function(job){var names=d.credits.crew.filter(function(c){return c.job===job}).map(function(c){return c.name});if(names.length)html+="<p><b>"+jobs[job]+":</b> "+names.map(function(n){return '<a href="#" onclick="go({type:\'person\',name:\''+n.replace(/'/g,"\\'")+'\'});return false">'+esc(n)+"</a>"}).join(", ")+"</p>"});if(d.created_by&&d.created_by.length&&html.indexOf("Direção")<0)html="<p><b>Direção:</b> "+d.created_by.map(function(c){return esc(c.name)}).join(", ")+"</p>"+html;if(html)cr.innerHTML=html}
-   var cast=document.getElementById("cast");if(cast&&d.credits&&d.credits.cast.length){cast.innerHTML=d.credits.cast.slice(0,40).map(function(c){return '<div class="row" onclick="go({type:\'person\',name:\''+c.name.replace(/'/g,"\\'")+'\'})"><span><b>'+esc(c.name)+"</b>"+(c.character?" — "+esc(c.character):"")+"</span></div>"}).join("")}
+   var cast=document.getElementById("cast");if(cast&&d.credits&&d.credits.cast.length){cast.innerHTML=d.credits.cast.slice(0,40).map(function(c){return '<div class="row" onclick="go({type:\'person\',name:\''+c.name.replace(/'/g,"\\'")+'\'})">'+(c.profile_path?'<img src="https://image.tmdb.org/t/p/w185'+c.profile_path+'" style="width:42px;height:62px;object-fit:cover;border-radius:6px">':"")+'<span><b>'+esc(c.name)+"</b>"+(c.character?" — "+esc(c.character):"")+"</span></div>"}).join("")}
   })}).catch(function(){setTimeout(film,3000)})}
 function person(){var h=document.querySelector(".page h1");var el=document.getElementById("filmo");if(!h||!el||!KEY)return;var n=h.textContent;if(done["p"+n])return;done["p"+n]=1;
  tmdb("/search/person?query="+encodeURIComponent(n)).then(function(j){var p=(j.results||[])[0];if(!p)return;

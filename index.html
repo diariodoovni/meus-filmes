@@ -224,10 +224,10 @@ window.mfPush=function(){if(!localStorage.mf_token)return;localStorage.mf_pendin
   var fm=document.createElement("form");fm.method="POST";fm.action=EXEC;fm.target=fr.name;fm.style.display="none";
   var inp=document.createElement("input");inp.type="hidden";inp.name="payload";
   inp.value=JSON.stringify({action:"saveFilms",token:localStorage.mf_token,films:films,clientTs:ts});
-  fm.appendChild(inp);document.body.appendChild(fm);fr.onload=function(){setTimeout(res,300)};fm.submit();
-  setTimeout(res,8000);setTimeout(function(){fr.remove();fm.remove()},15000)})
+  fm.appendChild(inp);document.body.appendChild(fm);var loads=0;fr.onload=function(){if(++loads>1)setTimeout(res,300)};fm.submit();pushMsg("Salvando na conta…");
+  setTimeout(res,20000);setTimeout(function(){fr.remove();fm.remove()},15000)})
  .then(function(){var tries=0;function check(){return api({action:"saveStatus",token:localStorage.mf_token})
-   .then(function(r){if((!r.ok||r.clientTs!==ts)&&++tries<6)return new Promise(function(res){setTimeout(res,2000)}).then(check);return r})}
+   .then(function(r){if((!r.ok||r.clientTs!==ts)&&++tries<20)return new Promise(function(res){setTimeout(res,3000)}).then(check);return r})}
   return check()})
  .then(function(r){
   if(r.ok&&r.clientTs===ts&&r.count===n){localStorage.removeItem("mf_pending");pushMsg("Salvo na sua conta.")}

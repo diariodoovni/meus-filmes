@@ -373,22 +373,34 @@ de:{Assistidos:"Gesehen","Assistidos com alguém":"Mit jemandem gesehen",Amigos:
 function tr(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){var t=n.nodeValue.trim();if(D[t])n.nodeValue=n.nodeValue.replace(t,D[t])}
 var q=document.getElementById("q");if(q)q.placeholder={en:"Search film, director, actor…",pl:"Szukaj filmu, reżysera, aktora…",es:"Buscar película, director, actor…",fr:"Rechercher film, réalisateur, acteur…",de:"Film, Regie, Schauspieler suchen…"}[lang]||q.placeholder}
 tr();new MutationObserver(tr).observe(document.body,{childList:true,subtree:true})})();</script><script>(function(){function scan(){var pg=document.querySelector(".page");if(!pg||document.getElementById("mfstars"))return;var h=pg.querySelector("h1");if(!h)return;var key="mf_rate_"+h.textContent;var cur=+localStorage[key]||0;var box=document.createElement("div");box.id="mfstars";box.style.cssText="font-size:17px;letter-spacing:1px;white-space:nowrap;margin:6px 0";for(var i=1;i<=10;i++){(function(i){var b=document.createElement("button");b.textContent=i<=cur?"★":"☆";b.style.cssText="background:none;border:none;font-size:17px;cursor:pointer;padding:1px;color:#e6a817;padding:0";b.onclick=function(){localStorage[key]=i;box.remove();scan()};box.appendChild(b)})(i)}h.after(box)}scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();</script><script>(function(){function scan(){document.querySelectorAll(".row[data-com]").forEach(function(r){if(r.dataset.avg)return;r.dataset.avg=1;var t=r.querySelector("b");if(!t)return;var v=+localStorage["mf_rate_"+t.textContent]||0;if(v){var sp=document.createElement("span");sp.textContent=" ★"+v.toFixed(1);sp.style.cssText="color:#e6a817;font-weight:bold";t.after(sp)}})}scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();</script><script>(function(){
-var KEY=localStorage.mf_tmdb_key||"2a4c534dab523cb8e8a5bc9fad88ad5f",LANG=localStorage.mf_lang||((navigator.languages||["pt"])[0]||"pt").slice(0,2);
+var KEY=localStorage.mf_tmdb_key||"2a4c534dab523cb8e8a5bc9fad88ad5f",LANG=localStorage.mf_lang||((navigator.languages||["pt-BR"])[0]||"pt-BR");
 function tmdb(p){if(!KEY)return Promise.reject("sem chave");return fetch("https://api.themoviedb.org/3"+p+(p.indexOf("?")<0?"?":"&")+"api_key="+KEY+"&language="+LANG).then(function(r){return r.json()})}
 window.mfTmdb=tmdb;
 function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var done={};
-function film(){var h=document.querySelector(".page h1");if(!h||!KEY)return;var t=h.textContent;if(done[t])return;done[t]=1;
+function film(){var h=document.querySelector(".page h1");if(!h||!KEY)return;var t=h.textContent;done[t]=(done[t]||0)+1;if(done[t]>6)return;
  var sub=(document.querySelector(".page .sub")||{}).textContent||"";var year=(sub.match(/\b(19|20)\d{2}\b/)||[])[0]||"";
- tmdb("/search/movie?query="+encodeURIComponent(t)+(year?"&year="+year:"")).then(function(j){
-  var m=(j.results||[]).find(function(x){return !year||Math.abs(+String(x.release_date||"0").slice(0,4)-year)<=1});if(!m)return;
-  return tmdb("/movie/"+m.id+"?append_to_response=credits").then(function(d){
+ tmdb("/search/multi?query="+encodeURIComponent(t)).then(function(j){
+  var m=(j.results||[]).find(function(x){return (x.media_type==="movie"||x.media_type==="tv")&&(!year||Math.abs(+String(x.release_date||x.first_air_date||"0").slice(0,4)-year)<=1)});if(!m){setTimeout(film,3000);return}
+  var kind=m.media_type;
+  return tmdb("/"+kind+"/"+m.id+"?append_to_response=credits,watch/providers").then(function(d){
+   var wp=document.querySelector(".page p");var els=document.querySelectorAll(".page p");
+   for(var i=0;i<els.length;i++)if(/Onde assistir/.test(els[i].textContent))wp=els[i];
+   var gb=((d["watch/providers"]||{}).results||{}).GB;
+   if(wp&&gb){var mine=[];try{mine=JSON.parse(localStorage.mf_streamings||"[]")}catch(e){}
+    var groups=[["free","Grátis"],["flatrate","Incluído"],["ads","Grátis com anúncios"],["rent","Aluguel"],["buy","Compra"]];
+    var html="<b>Onde assistir (Reino Unido):</b><br>",any=false;
+    groups.forEach(function(g){var list=gb[g[0]]||[];if(!list.length)return;any=true;
+     list.sort(function(a,b){return (mine.indexOf(b.provider_name)>-1)-(mine.indexOf(a.provider_name)>-1)});
+     html+=list.map(function(pr){var own=mine.indexOf(pr.provider_name)>-1;
+      return '<span'+(own||g[0]==="free"||g[0]==="flatrate"?' class="g"':"")+">"+esc(pr.provider_name)+" · "+g[1]+"</span>"}).join("<br>")+"<br>"});
+    if(any)wp.innerHTML=html}
    if(m.poster_path){var hero=document.getElementById("hero");if(hero&&hero.tagName==="IMG")hero.src="https://image.tmdb.org/t/p/w500"+m.poster_path}
    var desc=document.getElementById("desc");if(desc&&d.overview)desc.textContent=d.overview;
-   var jobs={Director:"Direção",Screenplay:"Roteiro",Producer:"Produção","Director of Photography":"Fotografia","Original Music Composer":"Música",Editor:"Montagem","Production Design":"Direção de arte","Costume Design":"Figurino"};
-   var cr=document.getElementById("credits");if(cr&&d.credits){var html="";Object.keys(jobs).forEach(function(job){var names=d.credits.crew.filter(function(c){return c.job===job}).map(function(c){return c.name});if(names.length)html+="<p><b>"+jobs[job]+":</b> "+names.map(function(n){return '<a href="#" onclick="go({type:\'person\',name:\''+n.replace(/'/g,"\\'")+'\'});return false">'+esc(n)+"</a>"}).join(", ")+"</p>"});if(html)cr.innerHTML=html}
+   var jobs={Director:"Direção",Screenplay:"Roteiro",Writer:"Roteiro",Producer:"Produção","Executive Producer":"Produção","Director of Photography":"Fotografia","Original Music Composer":"Música",Editor:"Montagem","Production Design":"Direção de arte","Costume Design":"Figurino"};
+   var cr=document.getElementById("credits");if(cr&&d.credits){var html="";Object.keys(jobs).forEach(function(job){var names=d.credits.crew.filter(function(c){return c.job===job}).map(function(c){return c.name});if(names.length)html+="<p><b>"+jobs[job]+":</b> "+names.map(function(n){return '<a href="#" onclick="go({type:\'person\',name:\''+n.replace(/'/g,"\\'")+'\'});return false">'+esc(n)+"</a>"}).join(", ")+"</p>"});if(d.created_by&&d.created_by.length&&html.indexOf("Direção")<0)html="<p><b>Direção:</b> "+d.created_by.map(function(c){return esc(c.name)}).join(", ")+"</p>"+html;if(html)cr.innerHTML=html}
    var cast=document.getElementById("cast");if(cast&&d.credits&&d.credits.cast.length){cast.innerHTML=d.credits.cast.slice(0,40).map(function(c){return '<div class="row" onclick="go({type:\'person\',name:\''+c.name.replace(/'/g,"\\'")+'\'})"><span><b>'+esc(c.name)+"</b>"+(c.character?" — "+esc(c.character):"")+"</span></div>"}).join("")}
-  })}).catch(function(){})}
+  })}).catch(function(){setTimeout(film,3000)})}
 function person(){var h=document.querySelector(".page h1");var el=document.getElementById("filmo");if(!h||!el||!KEY)return;var n=h.textContent;if(done["p"+n])return;done["p"+n]=1;
  tmdb("/search/person?query="+encodeURIComponent(n)).then(function(j){var p=(j.results||[])[0];if(!p)return;
   return tmdb("/person/"+p.id+"/movie_credits").then(function(d){var rows=[].concat(d.cast||[],d.crew||[]);var seen={},out=[];

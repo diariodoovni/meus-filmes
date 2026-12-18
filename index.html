@@ -395,7 +395,7 @@ function film(){var h=document.querySelector(".page h1");if(!h||!KEY)return;var 
      html+=list.map(function(pr){var own=mine.indexOf(pr.provider_name)>-1;
       return '<span'+(own||g[0]==="free"||g[0]==="flatrate"?' class="g"':"")+">"+esc(pr.provider_name)+" · "+g[1]+"</span>"}).join("<br>")+"<br>"});
     if(any)wp.innerHTML=html}
-   if(m.poster_path){var hero=document.getElementById("hero");if(hero&&hero.tagName==="IMG")hero.src="https://image.tmdb.org/t/p/w500"+m.poster_path}
+   if(m.poster_path){var hero=document.getElementById("hero");if(!hero){hero=document.createElement("img");hero.id="hero";hero.className="hero";h.after(hero)}hero.src="https://image.tmdb.org/t/p/w500"+m.poster_path}
    var desc=document.getElementById("desc");if(desc&&d.overview)desc.textContent=d.overview;
    var jobs={Director:"Direção",Screenplay:"Roteiro",Writer:"Roteiro",Producer:"Produção","Executive Producer":"Produção","Director of Photography":"Fotografia","Original Music Composer":"Música",Editor:"Montagem","Production Design":"Direção de arte","Costume Design":"Figurino"};
    var cr=document.getElementById("credits");if(cr&&d.credits){var html="";Object.keys(jobs).forEach(function(job){var names=d.credits.crew.filter(function(c){return c.job===job}).map(function(c){return c.name});if(names.length)html+="<p><b>"+jobs[job]+":</b> "+names.map(function(n){return '<a href="#" onclick="go({type:\'person\',name:\''+n.replace(/'/g,"\\'")+'\'});return false">'+esc(n)+"</a>"}).join(", ")+"</p>"});if(d.created_by&&d.created_by.length&&html.indexOf("Direção")<0)html="<p><b>Direção:</b> "+d.created_by.map(function(c){return esc(c.name)}).join(", ")+"</p>"+html;if(html)cr.innerHTML=html}

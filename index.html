@@ -220,9 +220,11 @@ function pushFail(){pushMsg(navigator.onLine?"Não consegui salvar na conta agor
 window.mfPush=function(){if(!localStorage.mf_token)return;localStorage.mf_pending="1";
  if(pushing){pushAgain=true;return}pushing=true;
  var ts=Date.now(),n=films.length;
- fetch(EXEC,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+ fetch(EXEC,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},
   body:JSON.stringify({action:"saveFilms",token:localStorage.mf_token,films:films,clientTs:ts})})
- .then(function(){return api({action:"saveStatus",token:localStorage.mf_token})})
+ .then(function(){var tries=0;function check(){return api({action:"saveStatus",token:localStorage.mf_token})
+   .then(function(r){if((!r.ok||r.clientTs!==ts)&&++tries<4)return new Promise(function(res){setTimeout(res,2000)}).then(check);return r})}
+  return check()})
  .then(function(r){
   if(r.ok&&r.clientTs===ts&&r.count===n){localStorage.removeItem("mf_pending");pushMsg("Salvo na sua conta.")}
   else if(/Sessão expirada/.test(r.error||"")){localStorage.removeItem("mf_token");document.getElementById("gate").style.display="";msg.textContent="Sessão expirada. Entre de novo."}

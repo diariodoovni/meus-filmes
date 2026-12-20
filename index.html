@@ -262,7 +262,14 @@ window.mfFriend=function(email,nick){go({type:"friend",email:email,nick:nick});
  api({action:"friendFilms",token:localStorage.mf_token,email:email}).then(function(r){
   var el=document.getElementById("friendlist");if(!el)return;
   if(!r.ok){el.innerHTML="<p>"+esc(r.error)+"</p>";return}
-  el.innerHTML=(r.films||[]).map(function(f){return '<div class="row" onclick="go({type:\'ext\',title:\''+esc(f.originalTitle||f.title).replace(/'/g,"\\'")+'\',year:'+(f.year||0)+'})"><span><b>'+esc(f.title)+'</b> <small>'+(f.year||"")+' · '+esc(f.director||"")+'</small></span></div>'}).join("")||"<p>Lista vazia.</p>";
+  var me=localStorage.mf_nick||"",all=r.films||[];
+  function row(f){return '<div class="row" onclick="go({type:\'ext\',title:\''+esc(f.originalTitle||f.title).replace(/'/g,"\\'")+'\',year:'+(f.year||0)+'})"><span><b>'+esc(f.title)+'</b> <small>'+(f.year||"")+' · '+esc(f.director||"")+'</small></span></div>'}
+  function sec(t,arr){return '<h1 style="font-size:19px;margin:16px 0 6px">'+t+' ('+arr.length+')</h1>'+(arr.map(row).join("")||"<p>Lista vazia.</p>")}
+  var watch=all.filter(function(f){return !(f.com&&f.com.length)}),
+      seen=all.filter(function(f){return f.com&&f.com.length===1}),
+      together=all.filter(function(f){return f.com&&f.com.length>1}),
+      comigo=together.some(function(f){return f.com.indexOf(me)>=0});
+  el.innerHTML=sec("Watchlist",watch)+sec("Assistidos",seen)+(comigo?sec("Assistidos com alguém",together):"");
  }).catch(function(){var el=document.getElementById("friendlist");if(el)el.innerHTML="<p>Não consegui carregar agora.</p>"});};
 window.mfAddFriend=function(){var id=document.getElementById("frid").value.trim(),out=document.getElementById("frmsg");
  if(!id){out.textContent="Põe o e-mail ou nickname.";return}
@@ -300,7 +307,7 @@ window.render=function(){if(typeof view!=="undefined"&&view&&view.type==="profil
   list.innerHTML='<div class="page"><button class="back" onclick="back()">← Voltar</button><h1>Perfil</h1><p class="sub">Edite como você aparece para seus amigos</p><div style="margin:14px 12px;display:grid;gap:8px;max-width:480px"><label>E-mail</label><input value="'+esc(em)+'" disabled><label>Nickname</label><input id="pfnick" autocomplete="nickname" maxlength="40" placeholder="Como queres aparecer" value="'+esc(me)+'"><label>Língua preferida</label><select id="pflang" onchange="localStorage.mf_lang=this.value;location.reload()"><option value="pt">Português</option><option value="en">English</option><option value="pl">Polski</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option></select><script>document.getElementById("pflang").value=localStorage.mf_lang||"pt"<\/script><button id="pfsave" onclick="mfSaveProfile()" style="justify-self:start;background:#111;color:#fff;border-color:#111">Salvar perfil</button><label>Senha atual</label><input id="pfcur" type="password" maxlength="8" autocomplete="current-password"><label>Senha nova (oito caracteres)</label><input id="pfnew" type="password" maxlength="8" autocomplete="new-password"><button onclick="mfChangePass()" style="justify-self:start">Trocar senha</button><button onclick="mfLogout()" style="justify-self:start;background:#fff;color:#111">Sair da conta</button><small id="pfmsg"></small></div></div>';
   window.scrollTo(0,0);return}
  if(typeof view!=="undefined"&&view&&view.type==="friend"){
- list.innerHTML='<div class="page"><button class="back" onclick="back()">← Voltar</button><h1>'+esc(view.nick)+'</h1><p class="sub">Watchlist de '+esc(view.nick)+' · clique num filme para ver e adicionar à sua lista</p><div id="friendlist"><p>Carregando…</p></div></div>';
+ list.innerHTML='<div class="page"><button class="back" onclick="back()">← Voltar</button><h1>'+esc(view.nick)+'</h1><p class="sub">Listas de '+esc(view.nick)+' · clique num filme para ver e adicionar à sua lista</p><div id="friendlist"><p>Carregando…</p></div></div>';
  window.scrollTo(0,0);return}origRender();};
 function busy(b){document.getElementById("genter").disabled=b;document.getElementById("gregister").disabled=b}
 function fail(e){var m=(e&&e.message)||"";document.getElementById("gmsg").textContent=m?("Erro: "+m):"Não consegui agora. Tenta outra vez.";busy(false)}

@@ -220,7 +220,7 @@ window.mfApi=api;
 var pushT=null,origSave=window.save,pushing=false,pushAgain=false;
 var EXEC="https://script.google.com/macros/s/AKfycbzIp2RMKrMpjRn9kxnIrLHrha78-EJPXPdpO_Uekn0FjAsZWzt4gcUL9AyrujmgaWLz/exec";
 function pushMsg(t){var m=document.getElementById("msg");if(m)m.textContent=t}
-function pushFail(){pushMsg(navigator.onLine?"":"Sem conexão: salvo neste aparelho, sincroniza quando a internet voltar.");
+function pushFail(){pushMsg(navigator.onLine?"Não consegui salvar na conta ainda. Tentando de novo…":"Sem conexão: salvo neste aparelho, sincroniza quando a internet voltar.");
  clearTimeout(pushT);pushT=setTimeout(function(){if(localStorage.mf_pending)window.mfPush()},30000)}
 /* Guardar vai em POST no corpo do pedido: em GET a lista inteira ia dentro
    do URL (~267 mil caracteres) e morria, parecendo falta de internet. */
@@ -230,7 +230,7 @@ window.mfPush=function(){if(!localStorage.mf_token)return;localStorage.mf_pendin
  new Promise(function(res){var fr=document.createElement("iframe");fr.name="mfpush"+ts;fr.style.display="none";document.body.appendChild(fr);
   var fm=document.createElement("form");fm.method="POST";fm.action=EXEC;fm.target=fr.name;fm.style.display="none";
   var inp=document.createElement("input");inp.type="hidden";inp.name="payload";
-  inp.value=JSON.stringify({action:"saveFilms",token:localStorage.mf_token,films:films,clientTs:ts});
+  inp.value=JSON.stringify({action:"saveFilms",token:localStorage.mf_token,films:films,clientTs:ts});try{fetch(EXEC,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:inp.value})}catch(e){}
   fm.appendChild(inp);document.body.appendChild(fm);var loads=0;fr.onload=function(){if(++loads>1)setTimeout(res,300)};fm.submit();
   setTimeout(res,20000);setTimeout(function(){fr.remove();fm.remove()},15000)})
  .then(function(){var tries=0;function check(){return api({action:"saveStatus",token:localStorage.mf_token})
@@ -242,8 +242,7 @@ window.mfPush=function(){if(!localStorage.mf_token)return;localStorage.mf_pendin
   else pushFail();
  }).catch(pushFail)
  .then(function(){pushing=false;if(pushAgain){pushAgain=false;window.mfPush()}});};
-window.save=function(){origSave();if(!localStorage.mf_token)return;clearTimeout(pushT);
- pushT=setTimeout(window.mfPush,800);};
+window.save=function(){origSave();localStorage.mf_pending="1";if(!localStorage.mf_token)return;clearTimeout(pushT);pushT=setTimeout(window.mfPush,300);};
 window.addEventListener("online",function(){if(localStorage.mf_pending)window.mfPush()});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&localStorage.mf_pending)window.mfPush()});
 function enter(r){
@@ -379,7 +378,7 @@ fr:{Assistidos:"Vus","Assistidos com alguém":"Vus avec quelqu'un",Amigos:"Amis"
 de:{Assistidos:"Gesehen","Assistidos com alguém":"Mit jemandem gesehen",Amigos:"Freunde",Perfil:"Profil","← Voltar":"← Zurück",Entrar:"Anmelden","Criar conta":"Konto erstellen",Direção:"Regie",Roteiro:"Drehbuch",Produção:"Produktion",Fotografia:"Kamera",Música:"Musik",Montagem:"Schnitt",Elenco:"Besetzung"}}[lang];if(!D)return;
 function tr(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;while(n=w.nextNode()){var t=n.nodeValue.trim();if(D[t])n.nodeValue=n.nodeValue.replace(t,D[t])}
 var q=document.getElementById("q");if(q)q.placeholder={en:"Search film, director, actor…",pl:"Szukaj filmu, reżysera, aktora…",es:"Buscar película, director, actor…",fr:"Rechercher film, réalisateur, acteur…",de:"Film, Regie, Schauspieler suchen…"}[lang]||q.placeholder}
-tr();new MutationObserver(tr).observe(document.body,{childList:true,subtree:true})})();</script><script>(function(){function scan(){var pg=document.querySelector(".page");if(!pg||document.getElementById("mfstars"))return;var h=pg.querySelector("h1");if(!h)return;var key="mf_rate_"+h.textContent;var cur=+localStorage[key]||0;var box=document.createElement("div");box.id="mfstars";box.style.cssText="font-size:17px;letter-spacing:1px;white-space:nowrap;margin:6px 0";for(var i=1;i<=10;i++){(function(i){var b=document.createElement("button");b.textContent=i<=cur?"★":"☆";b.style.cssText="background:none;border:none;font-size:17px;cursor:pointer;padding:1px;color:#e6a817;padding:0";b.onclick=function(){localStorage[key]=i;box.remove();scan()};box.appendChild(b)})(i)}h.after(box)}scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();</script><script>(function(){function scan(){document.querySelectorAll(".row[data-com]").forEach(function(r){if(r.dataset.avg)return;r.dataset.avg=1;var t=r.querySelector("b");if(!t)return;var v=+localStorage["mf_rate_"+t.textContent]||0;if(v){var sp=document.createElement("span");sp.textContent=" ★"+v.toFixed(1);sp.style.cssText="color:#e6a817;font-weight:bold";t.after(sp)}})}scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();</script><script>(function(){
+tr();new MutationObserver(tr).observe(document.body,{childList:true,subtree:true})})();</script><script>(function(){function scan(){var pg=document.querySelector(".page");if(!pg||document.getElementById("mfstars"))return;var h=pg.querySelector("h1");if(!h)return;var key="mf_rate_"+h.textContent;var cur=+localStorage[key]||0;var box=document.createElement("div");box.id="mfstars";box.style.cssText="font-size:17px;letter-spacing:1px;white-space:nowrap;margin:6px 0";for(var i=1;i<=10;i++){(function(i){var b=document.createElement("button");b.textContent=i<=cur?"★":"☆";b.style.cssText="background:none;border:none;font-size:17px;cursor:pointer;padding:1px;color:#e6a817;padding:0";b.onclick=function(){localStorage[key]=i;try{var f=films.find(function(x){return x.title===h.textContent});if(f){f.rating=i;save()}}catch(e){}box.remove();scan()};box.appendChild(b)})(i)}h.after(box)}scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();</script><script>(function(){function scan(){document.querySelectorAll(".row[data-com]").forEach(function(r){if(r.dataset.avg)return;r.dataset.avg=1;var t=r.querySelector("b");if(!t)return;var v=+localStorage["mf_rate_"+t.textContent]||0;if(v){var sp=document.createElement("span");sp.textContent=" ★"+v.toFixed(1);sp.style.cssText="color:#e6a817;font-weight:bold";t.after(sp)}})}scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true})})();</script><script>(function(){
 var KEY=localStorage.mf_tmdb_key||"2a4c534dab523cb8e8a5bc9fad88ad5f",LANG=localStorage.mf_lang||((navigator.languages||["pt-BR"])[0]||"pt-BR");
 function tmdb(p){if(!KEY)return Promise.reject("sem chave");return fetch("https://api.themoviedb.org/3"+p+(p.indexOf("?")<0?"?":"&")+"api_key="+KEY+"&language="+LANG).then(function(r){return r.json()})}
 window.mfTmdb=tmdb;
